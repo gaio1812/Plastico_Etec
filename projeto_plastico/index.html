@@ -1,24 +1,994 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>ETEC Sustentável - Análise de Consumo</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #10b981;
+            --secondary: #3b82f6;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --dark: #111827;
+            --light: #f3f4f6;
+            --border: #e5e7eb;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #f0f9ff 100%);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* Navbar */
+        nav {
+            background: linear-gradient(to right, var(--primary), #14b8a6);
+            color: white;
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .navbar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .nav-brand span {
+            margin-left: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            list-style: none;
+        }
+
+        .nav-links button {
+            background: transparent;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-links button:hover,
+        .nav-links button.active {
+            background: white;
+            color: var(--primary);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Home Page */
+        .hero {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: #4b5563;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transform: translateY(-5px);
+        }
+
+        .card.secondary {
+            border-left-color: var(--secondary);
+        }
+
+        .card.accent {
+            border-left-color: var(--accent);
+        }
+
+        .card h3 {
+            display: flex;
+            align-items: center;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .card-icon {
+            width: 2rem;
+            height: 2rem;
+            margin-right: 0.5rem;
+            display: inline-block;
+        }
+
+        .card-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 0.5rem 0;
+        }
+
+        .card-text {
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        .info-box {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+            margin-bottom: 3rem;
+        }
+
+        .info-box h2 {
+            font-size: 1.75rem;
+            margin-bottom: 2rem;
+            color: var(--dark);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .info-column h3 {
+            color: var(--primary);
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .info-column ul {
+            list-style: none;
+        }
+
+        .info-column li {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            color: #4b5563;
+        }
+
+        .info-column li::before {
+            content: "•";
+            color: var(--primary);
+            font-weight: bold;
+            margin-right: 0.75rem;
+        }
+
+        /* Dados Page */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+        }
+
+        .chart-container h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: var(--dark);
+            text-align: center;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+            margin-bottom: 1rem;
+        }
+
+        .chart-stats {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-top: 1rem;
+        }
+
+        .chart-stats p {
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-badge {
+            background: var(--light);
+            padding: 2rem;
+            border-radius: 1rem;
+            text-align: center;
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-badge:nth-child(2) {
+            border-left-color: var(--secondary);
+        }
+
+        .stat-badge:nth-child(3) {
+            border-left-color: var(--accent);
+        }
+
+        .stat-badge:nth-child(4) {
+            border-left-color: var(--danger);
+        }
+
+        .stat-badge p:first-child {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-badge p:last-child {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        /* Sustentabilidade Page */
+        .impact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .impact-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+            transition: all 0.3s;
+        }
+
+        .impact-card:hover {
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transform: translateY(-3px);
+        }
+
+        .impact-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .impact-desc {
+            font-size: 1rem;
+            color: #4b5563;
+        }
+
+        .alert-box {
+            background: linear-gradient(135deg, #fef2f2 0%, #fef3c7 100%);
+            border-left: 4px solid var(--danger);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .alert-box h2 {
+            color: var(--danger);
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-box p {
+            margin-bottom: 1rem;
+            color: #4b5563;
+        }
+
+        .alert-box strong {
+            color: var(--danger);
+        }
+
+        /* Ações Page */
+        .suggestions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .suggestion-item {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+            border-left: 4px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            transition: all 0.3s;
+        }
+
+        .suggestion-item:hover {
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+            transform: translateX(5px);
+        }
+
+        .suggestion-content {
+            flex: 1;
+        }
+
+        .suggestion-text {
+            font-weight: 500;
+            color: var(--dark);
+            margin-bottom: 0.75rem;
+        }
+
+        .suggestion-category {
+            display: inline-block;
+            background: #dcfce7;
+            color: #15803d;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .suggestion-votes {
+            text-align: right;
+            min-width: 80px;
+        }
+
+        .votes-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .votes-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .action-box {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+        }
+
+        .action-box h3 {
+            font-size: 1.25rem;
+            color: var(--dark);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .action-box ul {
+            list-style: none;
+        }
+
+        .action-box li {
+            display: flex;
+            align-items: start;
+            margin-bottom: 1rem;
+            color: #4b5563;
+        }
+
+        .action-box li::before {
+            content: "•";
+            font-weight: bold;
+            margin-right: 0.75rem;
+            font-size: 1.25rem;
+            color: var(--primary);
+        }
+
+        .cta-box {
+            background: linear-gradient(to right, var(--primary), #14b8a6);
+            color: white;
+            border-radius: 1rem;
+            padding: 3rem 2rem;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.2);
+        }
+
+        .cta-box h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .cta-box p:first-of-type {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .cta-box p:last-of-type {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Footer */
+        footer {
+            background: #111827;
+            color: #d1d5db;
+            padding: 2rem;
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        footer p {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Responsivo */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .suggestion-item {
+                flex-direction: column;
+            }
+
+            .suggestion-votes {
+                text-align: left;
+                margin-top: 1rem;
+            }
+
+            .cta-box h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
 </head>
 <body>
-    <p>sss</p>
+    <!-- Navbar -->
+    <nav>
+        <div class="navbar-container">
+            <div class="nav-brand" onclick="showPage('home')">
+                <span>🌱</span>
+                <span>ETEC Sustentável</span>
+            </div>
+            <ul class="nav-links">
+                <li><button onclick="showPage('home')" class="nav-btn active" data-page="home">Home</button></li>
+                <li><button onclick="showPage('dados')" class="nav-btn" data-page="dados">Dados</button></li>
+                <li><button onclick="showPage('sustentabilidade')" class="nav-btn" data-page="sustentabilidade">Impacto</button></li>
+                <li><button onclick="showPage('acoes')" class="nav-btn" data-page="acoes">Ações</button></li>
+            </ul>
+        </div>
+    </nav>
 
+    <!-- HOME PAGE -->
+    <div id="home" class="page active">
+        <div class="container">
+            <div class="hero">
+                <h1>O padrão de consumo da comunidade escolar é sustentável?</h1>
+                <p>Uma análise estatística dos padrões de consumo e seus impactos na sustentabilidade da ETEC Philadelpho Gouveia Neto</p>
+            </div>
 
+            <div class="cards-grid">
+                <div class="card">
+                    <h3>
+                        <span style="font-size: 1.5rem;">📊</span>
+                        Pesquisa
+                    </h3>
+                    <p class="card-number">548</p>
+                    <p class="card-text">respostas coletadas (100% da comunidade)</p>
+                </div>
 
+                <div class="card secondary">
+                    <h3>
+                        <span style="font-size: 1.5rem;">⚠️</span>
+                        Tema
+                    </h3>
+                    <p class="card-text">Redução de plástico e campanhas para eliminar copos e materiais descartáveis da escola</p>
+                </div>
 
+                <div class="card accent">
+                    <h3>
+                        <span style="font-size: 1.5rem;">✅</span>
+                        Objetivo
+                    </h3>
+                    <p class="card-text">Promover consciência ambiental e pensamento científico baseado em dados</p>
+                </div>
+            </div>
 
+            <div class="info-box">
+                <h2>Contexto do Projeto</h2>
+                <div class="info-grid">
+                    <div class="info-column">
+                        <h3>Disciplinas Envolvidas</h3>
+                        <ul>
+                            <li>Estudos Avançados em Matemática II</li>
+                            <li>Programação Web II</li>
+                        </ul>
+                    </div>
+                    <div class="info-column">
+                        <h3>Metodologia</h3>
+                        <ul>
+                            <li>Coleta e tratamento de dados</li>
+                            <li>Interpretação estatística de resultados</li>
+                            <li>Divulgação via site informativo</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
+    <!-- DADOS PAGE -->
+    <div id="dados" class="page">
+        <div class="container">
+            <h1 style="text-align: center; margin-bottom: 3rem; font-size: 2.5rem;">Análise de Dados da Pesquisa</h1>
 
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>Você costuma pensar no destino dos produtos após serem descartados?</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="chart1"></canvas>
+                    </div>
+                    <div class="chart-stats">
+                        <p><strong>Sim:</strong> 356 pessoas (65%)</p>
+                        <p><strong>Não:</strong> 192 pessoas (35%)</p>
+                    </div>
+                </div>
 
+                <div class="chart-container">
+                    <h3>Você já tentou substituir itens descartáveis por reutilizáveis?</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="chart2"></canvas>
+                    </div>
+                    <div class="chart-stats">
+                        <p><strong>Sim:</strong> 247 pessoas (45%)</p>
+                        <p><strong>Não:</strong> 301 pessoas (55%)</p>
+                    </div>
+                </div>
 
+                <div class="chart-container">
+                    <h3>Você carrega garrafinha/caneca para evitar copos descartáveis?</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="chart3"></canvas>
+                    </div>
+                    <div class="chart-stats">
+                        <p><strong>Sim:</strong> 285 pessoas (52%)</p>
+                        <p><strong>Não:</strong> 263 pessoas (48%)</p>
+                    </div>
+                </div>
 
+                <div class="chart-container">
+                    <h3>Evolução da Conscientização (últimos 4 meses)</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="chart4"></canvas>
+                    </div>
+                </div>
+            </div>
 
+            <div class="info-box">
+                <h2>Resumo Estatístico</h2>
+                <div class="cards-grid">
+                    <div class="stat-badge">
+                        <p>Consciência ambiental</p>
+                        <p style="color: var(--primary);">65%</p>
+                    </div>
+                    <div class="stat-badge">
+                        <p>Adotam práticas sustentáveis</p>
+                        <p style="color: var(--secondary);">52%</p>
+                    </div>
+                    <div class="stat-badge">
+                        <p>Tentaram reutilizáveis</p>
+                        <p style="color: var(--accent);">45%</p>
+                    </div>
+                    <div class="stat-badge">
+                        <p>Ainda usam descartáveis</p>
+                        <p style="color: var(--danger);">48%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    
+    <!-- SUSTENTABILIDADE PAGE -->
+    <div id="sustentabilidade" class="page">
+        <div class="container">
+            <h1 style="text-align: center; margin-bottom: 3rem; font-size: 2.5rem;">Impacto Ambiental do Plástico</h1>
+
+            <div class="impact-grid">
+                <div class="impact-card">
+                    <div class="impact-number">8 mi</div>
+                    <div class="impact-desc">toneladas de plástico entram nos oceanos por ano</div>
+                </div>
+                <div class="impact-card">
+                    <div class="impact-number">500</div>
+                    <div class="impact-desc">anos que um copo plástico leva para se decompor</div>
+                </div>
+                <div class="impact-card">
+                    <div class="impact-number">73%</div>
+                    <div class="impact-desc">do plástico nos oceanos vem de apenas 10 rios</div>
+                </div>
+                <div class="impact-card">
+                    <div class="impact-number">100kg</div>
+                    <div class="impact-desc">de lixo por pessoa produzido por ano</div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h2>Por que reduzir plástico na escola?</h2>
+                <div class="info-grid">
+                    <div class="info-column">
+                        <h3 style="color: var(--primary);">✓ Impacto Ambiental</h3>
+                        <ul>
+                            <li>Reduz a poluição em rios, mares e solos</li>
+                            <li>Diminui o consumo de petróleo e energia</li>
+                            <li>Protege a fauna marinha e terrestre</li>
+                            <li>Melhora a qualidade do ar</li>
+                        </ul>
+                    </div>
+                    <div class="info-column">
+                        <h3 style="color: var(--secondary);">✓ Impacto Social</h3>
+                        <ul>
+                            <li>Promove consciência ambiental</li>
+                            <li>Cria cultura de responsabilidade</li>
+                            <li>Engaja jovens em soluções sustentáveis</li>
+                            <li>Melhora a saúde pública e bem-estar</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert-box">
+                <h2>⚠️ Fatos Alarmantes</h2>
+                <p>Um copo plástico pode levar <strong>500 anos</strong> para se decompor completamente</p>
+                <p>A ETEC produz aproximadamente <strong>2 toneladas</strong> de lixo por mês, dos quais 35% é plástico</p>
+                <p>Se cada aluno usar 2 copos descartáveis por dia, a escola gera <strong>~12.000 copos por mês</strong></p>
+                <p>Microplásticos foram encontrados em <strong>100%</strong> das amostras de água potável testadas globalmente</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- AÇÕES PAGE -->
+    <div id="acoes" class="page">
+        <div class="container">
+            <h1 style="text-align: center; margin-bottom: 3rem; font-size: 2.5rem;">Ações e Soluções</h1>
+
+            <div class="info-box">
+                <h2>Sugestões da Comunidade</h2>
+                <div class="suggestions-list">
+                    <div class="suggestion-item">
+                        <div class="suggestion-content">
+                            <div class="suggestion-text">Lixeiras customizadas</div>
+                            <span class="suggestion-category"></span>
+                        </div>
+                        <div class="suggestion-votes">
+                            <div class="votes-number">145</div>
+                            <div class="votes-label">menções</div>
+                        </div>
+                    </div>
+
+                    <div class="suggestion-item">
+                        <div class="suggestion-content">
+                            <div class="suggestion-text">"Campanhas "use sua garrafa"</div>
+                            <span class="suggestion-category">Implementar programa de pontos para alunos que levam garrafa/caneca própria</span>
+                        </div>
+                        <div class="suggestion-votes">
+                            <div class="votes-number">132</div>
+                            <div class="votes-label">menções</div>
+                        </div>
+                    </div>
+
+                    <div class="suggestion-item">
+                        <div class="suggestion-content">
+                            <div class="suggestion-text">Oficinas de reaproveitamentos</div>
+                            <span class="suggestion-category"> oficinas</span>
+                        </div>
+                        <div class="suggestion-votes">
+                            <div class="votes-number">118</div>
+                            <div class="votes-label">menções</div>
+                        </div>
+                    </div>
+
+                    <div class="suggestion-item">
+                        <div class="suggestion-content">
+                            <div class="suggestion-text">Cartazes e totens</div>
+                            <span class="suggestion-category">Ação</span>
+                        </div>
+                        <div class="suggestion-votes">
+                            <div class="votes-number">97</div>
+                            <div class="votes-label">menções</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions-grid">
+                <div class="action-box">
+                    <h3>⏱️ Curto Prazo (1-2 meses)</h3>
+                    <ul>
+                        <li>Campanhas informativas sobre impacto do plástico</li>
+                        <li>Distribuição de garrafinhas reutilizáveis para alunos</li>
+                        <li>Orientaçõs sobre o uso de lixeiras separadas (reciclável/orgânico)</li>
+                        <li>Workshop de reaproveitamento criativo de plástico</li>
+                    </ul>
+                </div>
+
+                <div class="action-box">
+                    <h3>📈 Médio-Longo Prazo (3-6 meses)</h3>
+                    <ul>
+                        <li>Programa de pontos e recompensas para práticas sustentáveis</li>
+                        <li>Reformulação do cardápio da cantina (menos embalagens)</li>
+                        <li>Parcerias com ONGs ambientais locais</li>
+                        <li>Relatório de impacto ambiental da ETEC anualmente</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="cta-box">
+                <h2>Cada pequena ação faz diferença!</h2>
+                <p>Juntos, podemos transformar a ETEC em um espaço mais sustentável e consciente</p>
+                <p>Dados coletados e analisados pela comunidade escolar • Projeto Interdisciplinar 2026</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Projeto Interdisciplinar • Estudos Avançados em Matemática II • Programação Web II</p>
+        <p style="font-size: 0.9rem;">ETEC Philadelpho Gouveia Neto • São José do Rio Preto, SP</p>
+    </footer>
+
+    <script>
+        // Função para mudar de página
+        function showPage(pageId) {
+            // Esconder todas as páginas
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+
+            // Mostrar página selecionada
+            document.getElementById(pageId).classList.add('active');
+
+            // Atualizar botões da navbar
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('data-page') === pageId) {
+                    btn.classList.add('active');
+                }
+            });
+
+            // Se for a página de dados, inicializar gráficos
+            if (pageId === 'dados') {
+                setTimeout(initCharts, 100);
+            }
+        }
+
+        // Função para inicializar gráficos
+        function initCharts() {
+            // Gráfico 1 - Pie Chart
+            const ctx1 = document.getElementById('chart1');
+            if (ctx1 && !ctx1.chart) {
+                ctx1.chart = new Chart(ctx1, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Sim', 'Não'],
+                        datasets: [{
+                            data: [356, 192],
+                            backgroundColor: ['#10b981', '#ef4444'],
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { font: { size: 12 } }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Gráfico 2 - Pie Chart
+            const ctx2 = document.getElementById('chart2');
+            if (ctx2 && !ctx2.chart) {
+                ctx2.chart = new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Sim', 'Não'],
+                        datasets: [{
+                            data: [247, 301],
+                            backgroundColor: ['#3b82f6', '#fbbf24'],
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { font: { size: 12 } }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Gráfico 3 - Pie Chart
+            const ctx3 = document.getElementById('chart3');
+            if (ctx3 && !ctx3.chart) {
+                ctx3.chart = new Chart(ctx3, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Sim', 'Não'],
+                        datasets: [{
+                            data: [285, 263],
+                            backgroundColor: ['#10b981', '#ec4899'],
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { font: { size: 12 } }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Gráfico 4 - Line Chart
+            const ctx4 = document.getElementById('chart4');
+            if (ctx4 && !ctx4.chart) {
+                ctx4.chart = new Chart(ctx4, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Fev', 'Mar', 'Abr'],
+                        datasets: [
+                            {
+                                label: 'Consciência (%)',
+                                data: [45, 52, 61, 65],
+                                borderColor: '#10b981',
+                                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                tension: 0.4,
+                                fill: true,
+                                pointRadius: 5,
+                                pointBackgroundColor: '#10b981'
+                            },
+                            {
+                                label: 'Práticas sustentáveis (%)',
+                                data: [28, 35, 42, 45],
+                                borderColor: '#3b82f6',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                tension: 0.4,
+                                fill: true,
+                                pointRadius: 5,
+                                pointBackgroundColor: '#3b82f6'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { font: { size: 12 } }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100
+                            }
+                        }
+                    }
+                });
+            }
+        }
+    </script>
 </body>
 </html>
